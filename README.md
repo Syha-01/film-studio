@@ -1,11 +1,14 @@
 # Film Studio
 
-A video editor for Linux that draws everything on the graphics card: big moving type, pictures, clips and 3D, all under one camera. You can work by hand in the window, from a terminal, or with Claude writing the project file while you have it open.
+**Ask an AI for a video, then open it and touch it up yourself.** Film Studio is a video editor for Linux that Claude, or any other AI that can use a terminal, can work in as well as you can.
+
+What the AI makes isn't a finished video you're stuck with. It's a project: every word, picture, colour, sound and camera move is there on the timeline to click on and change. Or make the whole film by hand, with moving type, pictures, clips and 3D under one camera, all drawn on the graphics card.
 
 ![Around things in 3D, one of the films it comes with](docs/film.webp)
 
-*This is one of the films it comes with. Pick it under New film, type your own words and it's yours.*
+*One of the films it comes with. Type your own words, or tell an AI what they should be.*
 
+- [Make a video with AI](#make-a-video-with-ai)
 - [What you need](#what-you-need)
 - [Install](#install)
 - [Your first film](#your-first-film)
@@ -18,12 +21,73 @@ A video editor for Linux that draws everything on the graphics card: big moving 
 - [Exporting](#exporting)
 - [Keyboard and mouse](#keyboard-and-mouse)
 - [The `film` command](#the-film-command)
-- [Working with Claude](#working-with-claude)
 - [The project file](#the-project-file)
 - [Scenes in code](#scenes-in-code)
 - [When something's wrong](#when-somethings-wrong)
 - [How it's built](#how-its-built)
 - [Licences](#licences)
+
+## Make a video with AI
+
+![The app open while its project file is written: a sky, a train, the words, night, a camera path and sound turn up one after another](docs/ai.webp)
+
+*The app is open here and nobody is touching it. The project file is being written by an AI, and each change turns up by itself.*
+
+You ask in your own words:
+
+> Make me a 20 second film about my garden with the photos in ~/Pictures/garden. Calm, no music, end on the one with the roses.
+
+The AI makes a project, puts your files in it, writes the film, looks at frames of it to check its own work, and opens it in the app. Then it goes back and forth:
+
+- **You change things by hand.** Move the words, swap a photo, redraw the camera's path.
+- **You ask for more.** *"Make the second part slower"*, *"the title is too close to the edge at 4 seconds"*, *"give me a tall version for my phone"*.
+- **You both work at once.** The app puts the AI's changes together with yours, and `Ctrl Z` undoes them like your own. The instructions tell the AI to read the film again before it writes, so that what you did stays in.
+
+### Set it up
+
+[Install the app](#install) first. The instructions for the AI are one file, [`ai/film/SKILL.md`](ai/film/SKILL.md), in the open [Agent Skills](https://agentskills.io) format, so several of them read it as it is.
+
+**Claude Code**
+
+```
+mkdir -p ~/.claude/skills
+ln -s ~/film-studio/ai/film ~/.claude/skills/film
+```
+
+**Codex, Gemini CLI** and others that read `~/.agents/skills`
+
+```
+mkdir -p ~/.agents/skills
+ln -s ~/film-studio/ai/film ~/.agents/skills/film
+```
+
+After that, just ask for a video.
+
+**Any other AI that can run commands.** There's nothing to set up. Start your request with this:
+
+> Run `film guide` and follow it.
+
+**A chat with no access to your computer.** It takes a little more by hand:
+
+1. Run `film new "My film"`, then `film add "My film"` with your photos, clips and music after it. It prints what each file is called in the film.
+2. Run `film guide --all > guide.txt` and give the chat that file. It has the instructions and every setting there is.
+3. Give it those file names, say what you want, and ask for the whole `project.json`.
+4. Save the answer over the `project.json` in the film's folder, which `film list` shows.
+5. Run `film check "My film"`. If it finds mistakes, paste them back.
+
+A chat like that can't see the film, so expect to touch up more yourself.
+
+### Why it works well with AI
+
+- **A film is a readable file.** One `project.json` with the layers, times and settings in it. There's no hidden format to get wrong.
+- **The AI can see what it made.** `film shots` puts frames from any moment on one picture for it to look at.
+- **It can check itself.** `film check` says in plain words what's wrong, and `film fields` lists every setting with its range, so it doesn't have to guess.
+- **Nothing gets lost.** `film keep` saves a version before a big change, and exports never write over each other.
+- **It can go further than the buttons.** For something the app has no layer for, it can write [a scene in code](#scenes-in-code), and what's in it can still be changed in the app.
+
+It was made with Claude Code, and that's what it's been tested with. The rest only needs files and commands, so others should manage too, but I haven't tried them yet. If one trips over something, open an issue.
+
+The app itself has no AI in it and sends nothing anywhere. What your AI sees is up to the AI you use: it can read the film's files and look at frames, so think of that before you put private photos in.
 
 ## What you need
 
@@ -220,7 +284,7 @@ You can close the export window and go on editing. If you close the app, it fini
 
 ## The `film` command
 
-The same films, from a terminal. The app can stay open: what changes on disk shows up in the window.
+The same films, from a terminal. This is what an AI uses, and you can too. The app can stay open: what changes on disk shows up in the window.
 
 ```
 film new "My film"                          make one; prints its folder
@@ -239,22 +303,11 @@ film sounds                                 the sounds it comes with
 film scene "My film" "The sea"              start a scene in code
 film parts "My film"                        what can be changed inside such a scene
 film open "My film"                         open it in the app
+film guide                                  how to make a film, for an AI to read
+film guide --all                            the same, with every setting there is
 ```
 
 `film import` and `film refresh` are for bringing in films made outside the app, with a converter for each in a `films/` folder. This repo has none.
-
-## Working with Claude
-
-A film is a folder with a readable `project.json` in it, so [Claude Code](https://claude.com/claude-code) can make one and you can touch it up, or the other way round. `claude/film/SKILL.md` tells it how. To put it in:
-
-```
-mkdir -p ~/.claude/skills
-ln -s ~/film-studio/claude/film ~/.claude/skills/film
-```
-
-Then ask for a video: *"make me a 20 second film about my garden with the photos in ~/Pictures/garden"*. Claude makes the project, looks at frames of it, and opens it in the app. If you have it open while Claude works, the changes turn up in front of you, and `Ctrl Z` undoes them like your own.
-
-You don't need Claude for anything in the app.
 
 ## The project file
 
@@ -340,6 +393,7 @@ An Electron window onto a small server that answers only this computer, and only
 - `engine/` draws. WebGL2, in linear light, everything a function of the time. The window, the stills and the export all use it, so what's on screen is what comes out. `schema.js` is the one list of settings; the inspector, the checker and `film fields` read it. `three/` is the 3D, `cuts.js` the transitions and `camera.js` where the camera is.
 - `srv/` has the projects on disk and the export.
 - `ui/` is the window, in React. `electron/` is the shell round it.
+- `ai/` has the instructions for an AI.
 - `library/` has the fonts, the sounds (made by `make.py`), the films to start from and the scene to start from.
 - `test/` is `npm test`. It works the real window in a hidden Chrome and takes about a minute. One of its checks needs a film that isn't in this repo, and is left out without it.
 

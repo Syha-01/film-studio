@@ -8,7 +8,7 @@ name=$(node -p "require('./package.json').productName"); cat > ~/.local/share/ap
 [Desktop Entry]
 Type=Application
 Name=$name
-Comment=Make films, and change the ones Claude has made
+Comment=Make films by hand or with an AI, and touch them up
 Exec="$here/film-studio" %u
 Icon=$here/ui/icon.png
 Terminal=false

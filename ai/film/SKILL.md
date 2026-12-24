@@ -5,7 +5,9 @@ description: Make or change a video, film, promo, trailer, clip, intro or animat
 
 # Making films they can touch up
 
-Every video is a project in the editor, never a loose render script: they open it, click a thing in the picture and change it. A project is a folder in `~/Videos/Projects/<name>/`: `project.json`, `media/`, `scenes/`, `versions/`. The app and you work on the same files. If it's open there while you write, your change shows up in the window by itself and they can undo it.
+Every video is a project in the editor, never a loose render script: they open it, click a thing in the picture and change it. A project is a folder in `~/Videos/Projects/<name>/`: `project.json`, `media/`, `scenes/`, `versions/`. The app and you work on the same files. If it's open there while you write, your change shows up in the window by itself and they can undo it. They may have changed things too, so read `project.json` again right before you write it, and change only what was asked for.
+
+`film guide` prints this page and `film guide --all` adds every setting there is.
 
 ## How to go about it
 
