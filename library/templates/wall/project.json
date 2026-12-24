@@ -1,0 +1,167 @@
+{
+ "format": 1,
+ "name": "Wall of pictures",
+ "width": 1920,
+ "height": 1080,
+ "fps": 60,
+ "duration": 12,
+ "music": {
+  "bpm": 120,
+  "offset": 0,
+  "beats": 4
+ },
+ "look": {
+  "bloom": 0.35,
+  "vig": 0.5,
+  "grain": 0.25,
+  "contrast": 1,
+  "sat": 1.04,
+  "warm": 0,
+  "lift": 0,
+  "exposure": 1
+ },
+ "camera": {
+  "keys": {
+   "z": [
+    [
+     0,
+     520,
+     "smooth"
+    ],
+    [
+     6,
+     260,
+     "smooth"
+    ],
+    [
+     8,
+     -500,
+     "smooth"
+    ],
+    [
+     12,
+     -620,
+     "smooth"
+    ]
+   ],
+   "roll": [
+    [
+     0,
+     -7,
+     "smooth"
+    ],
+    [
+     7,
+     -4,
+     "smooth"
+    ],
+    [
+     12,
+     -2,
+     "smooth"
+    ]
+   ]
+  }
+ },
+ "layers": [
+  {
+   "id": "t001",
+   "type": "text",
+   "start": 7,
+   "end": 12,
+   "text": "All of it\n*in one place.*",
+   "size": 230,
+   "shade": 0.7,
+   "in": {
+    "type": "rise",
+    "each": "line",
+    "gap": 0.09,
+    "dur": 0.8
+   },
+   "out": {
+    "type": "none"
+   },
+   "row": 0
+  },
+  {
+   "id": "t002",
+   "type": "wall",
+   "start": 0,
+   "end": 12,
+   "pics": [
+    "media/picture 1.jpg",
+    "media/picture 2.jpg",
+    "media/picture 3.jpg",
+    "media/picture 4.jpg",
+    "media/picture 5.jpg",
+    "media/picture 6.jpg",
+    "media/picture 7.jpg",
+    "media/picture 8.jpg",
+    "media/picture 9.jpg",
+    "media/picture 10.jpg",
+    "media/picture 11.jpg",
+    "media/picture 12.jpg"
+   ],
+   "cols": 11,
+   "rows": 7,
+   "w": 270,
+   "shape": 0.66,
+   "tiltX": 18,
+   "tiltY": -14,
+   "depth": 300,
+   "in": {
+    "type": "fade",
+    "dur": 0.8
+   },
+   "keys": {
+    "gain": [
+     [
+      6.6,
+      1,
+      "smooth"
+     ],
+     [
+      7.6,
+      0.4,
+      "smooth"
+     ]
+    ]
+   },
+   "row": 1
+  },
+  {
+   "id": "t003",
+   "type": "back",
+   "start": 0,
+   "end": 12,
+   "kind": "solid",
+   "color": "#08090c",
+   "row": 2
+  },
+  {
+   "id": "t004",
+   "type": "sound",
+   "name": "Low, heavy whoosh",
+   "src": "media/whoosh-low.flac",
+   "start": 6.175,
+   "end": 7.635,
+   "volume": 0.8,
+   "trim": 0,
+   "row": 3
+  },
+  {
+   "id": "t005",
+   "type": "sound",
+   "name": "Deep boom",
+   "src": "media/boom.flac",
+   "start": 7.3,
+   "end": 10.76,
+   "volume": 0.7,
+   "trim": 0,
+   "row": 4
+  }
+ ],
+ "about": "Your pictures go by in rows, then the wall falls back behind a title. 12 seconds.",
+ "cover": 9.5,
+ "order": 3
+}

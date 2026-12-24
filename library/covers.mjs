@@ -1,0 +1,5 @@
+// A frame of each starting film for the list, drawn by the engine like any other.
+import { mkdtempSync, rmSync, writeFileSync, readFileSync, readdirSync } from 'node:fs'; import { join } from 'node:path'; import { tmpdir } from 'node:os'; import { fileURLToPath } from 'node:url';
+const D = fileURLToPath(new URL('./templates/', import.meta.url)), tmp = mkdtempSync(join(tmpdir(), 'covers-')); process.env.FILM_ROOT = join(tmp, 'p'); process.env.FILM_CACHE = join(tmp, 'c');
+const I = await import('../srv/films.mjs'), X = await import('../srv/export.mjs'), { serve } = await import('../srv/server.mjs'), { chrome } = await import('../srv/chrome.mjs'), s = await serve(), c = await chrome(s); X.setDriver(c.drive);
+try { for (const id of readdirSync(D)) { const p = JSON.parse(readFileSync(join(D, id, 'project.json'), 'utf8')), [[, jpg]] = await X.stills(I.fromTemplate(id, id), [p.cover ?? 3], p.height > p.width ? 270 : 480, { k: 0.5 }); writeFileSync(join(D, id, 'cover.jpg'), jpg); } } finally { await c.close(); s.close(); rmSync(tmp, { recursive: true, force: true }); }

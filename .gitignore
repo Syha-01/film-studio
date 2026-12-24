@@ -1,0 +1,8 @@
+node_modules/
+build/
+dist/
+*.log
+
+# my own films, taken apart to be edited, and the check that compares them with the originals
+films/
+test/frames.mjs

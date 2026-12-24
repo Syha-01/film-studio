@@ -1,0 +1,6 @@
+# Lets the app use Chrome's sandbox on Ubuntu. To put it in: sudo cp electron/film-studio.apparmor /etc/apparmor.d/film-studio && sudo apparmor_parser -r /etc/apparmor.d/film-studio
+abi <abi/4.0>,
+include <tunables/global>
+profile film-studio @{HOME}/film-studio/node_modules/electron/dist/electron flags=(unconfined) {
+  userns,
+}

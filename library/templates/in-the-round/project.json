@@ -1,0 +1,315 @@
+{
+ "format": 1,
+ "name": "Around things in 3D",
+ "width": 1920,
+ "height": 1080,
+ "fps": 60,
+ "duration": 14,
+ "music": {
+  "bpm": 120,
+  "offset": 0,
+  "beats": 4
+ },
+ "look": {
+  "bloom": 0.22,
+  "vig": 0.25,
+  "grain": 0.25,
+  "blur": 0.5,
+  "keys": {
+   "fade": [
+    [
+     0,
+     1,
+     "smooth"
+    ],
+    [
+     0.8,
+     0,
+     "smooth"
+    ],
+    [
+     13.2,
+     0,
+     "smooth"
+    ],
+    [
+     14,
+     1,
+     "smooth"
+    ]
+   ]
+  }
+ },
+ "camera": {
+  "keys": {
+   "aim": [
+    [
+     0,
+     "words",
+     "hold"
+    ],
+    [
+     7,
+     "count"
+    ]
+   ],
+   "x": [
+    [
+     0,
+     -1500,
+     "flow"
+    ],
+    [
+     2.4,
+     -900,
+     "flow"
+    ],
+    [
+     4.8,
+     150,
+     "flow"
+    ],
+    [
+     6.983,
+     900,
+     "hold"
+    ],
+    [
+     7,
+     -900,
+     "flow"
+    ],
+    [
+     9.4,
+     -420,
+     "flow"
+    ],
+    [
+     11.8,
+     260,
+     "flow"
+    ],
+    [
+     14,
+     620,
+     "flow"
+    ]
+   ],
+   "y": [
+    [
+     0,
+     60,
+     "flow"
+    ],
+    [
+     2.4,
+     150,
+     "flow"
+    ],
+    [
+     4.8,
+     170,
+     "flow"
+    ],
+    [
+     6.983,
+     60,
+     "hold"
+    ],
+    [
+     7,
+     -40,
+     "flow"
+    ],
+    [
+     9.4,
+     90,
+     "flow"
+    ],
+    [
+     11.8,
+     110,
+     "flow"
+    ],
+    [
+     14,
+     40,
+     "flow"
+    ]
+   ],
+   "z": [
+    [
+     0,
+     -300,
+     "flow"
+    ],
+    [
+     2.4,
+     330,
+     "flow"
+    ],
+    [
+     4.8,
+     520,
+     "flow"
+    ],
+    [
+     6.983,
+     380,
+     "hold"
+    ],
+    [
+     7,
+     160,
+     "flow"
+    ],
+    [
+     9.4,
+     420,
+     "flow"
+    ],
+    [
+     11.8,
+     460,
+     "flow"
+    ],
+    [
+     14,
+     300,
+     "flow"
+    ]
+   ]
+  }
+ },
+ "layers": [
+  {
+   "id": "words",
+   "type": "solid",
+   "start": 0,
+   "end": 7,
+   "text": "YOUR WORDS",
+   "tall": 260,
+   "kind": "metal",
+   "color": "#e8c48a",
+   "x": 0,
+   "depth": 900,
+   "row": 0
+  },
+  {
+   "id": "t002",
+   "type": "train",
+   "start": 0,
+   "end": 7,
+   "depth": 2300,
+   "speed": 90,
+   "cars": 14,
+   "along": 110,
+   "sign": "Your film",
+   "row": 1
+  },
+  {
+   "id": "t003",
+   "type": "world",
+   "start": 0,
+   "end": 7,
+   "sun": 3,
+   "way": -28,
+   "cover": 0.45,
+   "row": 2
+  },
+  {
+   "id": "count",
+   "type": "solid",
+   "start": 7,
+   "end": 14,
+   "text": "1,000",
+   "tall": 420,
+   "thick": 0.3,
+   "kind": "metal",
+   "color": "#f0b452",
+   "x": 0,
+   "depth": 500,
+   "in": {
+    "type": "none"
+   },
+   "cut": {
+    "type": "whip",
+    "dur": 0.7
+   },
+   "row": 0
+  },
+  {
+   "id": "t005",
+   "type": "solid",
+   "start": 7,
+   "end": 14,
+   "text": "of whatever it is",
+   "tall": 92,
+   "x": 0,
+   "depth": 130,
+   "in": {
+    "type": "rise",
+    "delay": 1,
+    "dur": 0.9
+   },
+   "row": 1
+  },
+  {
+   "id": "t006",
+   "type": "world",
+   "start": 7,
+   "end": 14,
+   "light": "lamps",
+   "ground": "floor",
+   "paint": "#23262c",
+   "row": 2
+  },
+  {
+   "id": "t007",
+   "type": "sound",
+   "name": "Sea",
+   "src": "media/sea.flac",
+   "start": 0,
+   "end": 11.96,
+   "volume": 0.6,
+   "trim": 0,
+   "row": 3
+  },
+  {
+   "id": "t008",
+   "type": "sound",
+   "name": "Low, heavy whoosh",
+   "src": "media/whoosh-low.flac",
+   "start": 6.125,
+   "end": 7.585,
+   "volume": 0.8,
+   "trim": 0,
+   "row": 4
+  },
+  {
+   "id": "t009",
+   "type": "sound",
+   "name": "Deep boom",
+   "src": "media/boom.flac",
+   "start": 7.2,
+   "end": 10.66,
+   "volume": 0.8,
+   "trim": 0,
+   "row": 5
+  },
+  {
+   "id": "t00a",
+   "type": "sound",
+   "name": "Rise, 4 seconds",
+   "src": "media/rise-4.flac",
+   "start": 3,
+   "end": 7,
+   "volume": 0.3,
+   "trim": 0,
+   "row": 6
+  }
+ ],
+ "about": "Words by a train at dusk, then a number under lamps, with the camera on a path round each. 14 seconds.",
+ "cover": 4.4,
+ "order": 1
+}

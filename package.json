@@ -1,0 +1,50 @@
+{
+  "name": "film-studio",
+  "productName": "Film Studio",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "A video editor for Linux that draws everything on the graphics card: moving type, pictures, clips and 3D under one camera.",
+  "repository": "github:Syha-01/film-studio",
+  "main": "electron/main.mjs",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node build.mjs && electron .",
+    "test": "node test/all.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "mediabunny": "^1.66.8",
+    "puppeteer-core": "^24.10.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/caveat": "^5.3.1",
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/montserrat": "^5.3.1",
+    "@fontsource-variable/oswald": "^5.3.1",
+    "@fontsource-variable/playfair-display": "^5.3.1",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@fontsource/abril-fatface": "^5.3.1",
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/bangers": "^5.3.1",
+    "@fontsource/bebas-neue": "^5.3.1",
+    "@fontsource/dela-gothic-one": "^5.3.1",
+    "@fontsource/dm-serif-display": "^5.3.1",
+    "@fontsource/monoton": "^5.3.1",
+    "@fontsource/permanent-marker": "^5.3.1",
+    "@fontsource/staatliches": "^5.3.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "electron": "^44.10.1",
+    "typescript": "^7.1.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "electron@44.10.1": true
+  }
+}

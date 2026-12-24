@@ -1,0 +1,140 @@
+{
+ "format": 1,
+ "name": "A phone, for a tall screen",
+ "width": 1080,
+ "height": 1920,
+ "fps": 60,
+ "duration": 10,
+ "music": {
+  "bpm": 120,
+  "offset": 0,
+  "beats": 4
+ },
+ "look": {
+  "bloom": 0.35,
+  "vig": 0.3,
+  "grain": 0.25,
+  "contrast": 1,
+  "sat": 1.04,
+  "warm": 0,
+  "lift": 0,
+  "exposure": 1
+ },
+ "camera": {
+  "keys": {
+   "z": [
+    [
+     0,
+     -120,
+     "smooth"
+    ],
+    [
+     10,
+     60,
+     "smooth"
+    ]
+   ]
+  }
+ },
+ "layers": [
+  {
+   "id": "t001",
+   "type": "text",
+   "start": 0.6,
+   "end": 10,
+   "text": "What it does,\n*in five words.*",
+   "size": 170,
+   "y": -650,
+   "in": {
+    "type": "rise",
+    "each": "line",
+    "gap": 0.09,
+    "dur": 0.8
+   },
+   "out": {
+    "type": "none"
+   },
+   "row": 0
+  },
+  {
+   "id": "t002",
+   "type": "picture",
+   "start": 0,
+   "end": 10,
+   "src": "media/screen.jpg",
+   "w": 560,
+   "y": 190,
+   "frame": "phone",
+   "shade": 0.6,
+   "keys": {
+    "tiltY": [
+     [
+      0,
+      -62,
+      "out"
+     ],
+     [
+      2.2,
+      -10,
+      "smooth"
+     ],
+     [
+      10,
+      12,
+      "smooth"
+     ]
+    ],
+    "y": [
+     [
+      0,
+      900,
+      "out"
+     ],
+     [
+      1.8,
+      190,
+      "smooth"
+     ]
+    ]
+   },
+   "row": 1
+  },
+  {
+   "id": "t003",
+   "type": "back",
+   "start": 0,
+   "end": 10,
+   "kind": "aurora",
+   "color": "#090a12",
+   "color2": "#c23a3a",
+   "color3": "#2c4a9a",
+   "amount": 0.5,
+   "row": 2
+  },
+  {
+   "id": "t004",
+   "type": "sound",
+   "name": "Whoosh",
+   "src": "media/whoosh.flac",
+   "start": 0.225,
+   "end": 1.145,
+   "volume": 0.7,
+   "trim": 0,
+   "row": 3
+  },
+  {
+   "id": "t005",
+   "type": "sound",
+   "name": "Soft thud",
+   "src": "media/thud.flac",
+   "start": 1.7,
+   "end": 2.25,
+   "volume": 0.6,
+   "trim": 0,
+   "row": 3
+  }
+ ],
+ "about": "Your screenshot in a phone that turns to face you. Tall, 1080 × 1920, 10 seconds.",
+ "cover": 5,
+ "order": 5
+}

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Opens the app, or a film in it. Chrome's own sandbox needs an AppArmor profile on Ubuntu; without one it won't start with it.
+here=$(dirname "$(readlink -f "$0")"); [ -d "$here/node_modules/electron/dist" ] || (cd "$here" && npm install && node node_modules/electron/install.js) || exit 1
+[ -f "$here/build/app.js" ] || (cd "$here" && node build.mjs)
+box=--no-sandbox; { [ -f /etc/apparmor.d/film-studio ] || [ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null || echo 0)" = 0 ]; } && box=
+exec "$here/node_modules/electron/dist/electron" $box "$here" "$@"

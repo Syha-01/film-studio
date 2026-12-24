@@ -1,0 +1,203 @@
+{
+ "format": 1,
+ "name": "One big number",
+ "width": 1920,
+ "height": 1080,
+ "fps": 60,
+ "duration": 10,
+ "music": {
+  "bpm": 120,
+  "offset": 0,
+  "beats": 4
+ },
+ "look": {
+  "bloom": 0.45,
+  "vig": 0.3,
+  "grain": 0.25,
+  "contrast": 1,
+  "sat": 1.04,
+  "warm": 0,
+  "lift": 0,
+  "exposure": 1,
+  "keys": {
+   "fade": [
+    [
+     0,
+     1,
+     "smooth"
+    ],
+    [
+     0.6,
+     0,
+     "smooth"
+    ],
+    [
+     9.3,
+     0,
+     "smooth"
+    ],
+    [
+     10,
+     1,
+     "smooth"
+    ]
+   ]
+  }
+ },
+ "camera": {
+  "keys": {
+   "z": [
+    [
+     0,
+     -260,
+     "smooth"
+    ],
+    [
+     4,
+     0,
+     "out"
+    ],
+    [
+     10,
+     90,
+     "smooth"
+    ]
+   ]
+  }
+ },
+ "layers": [
+  {
+   "id": "t001",
+   "type": "number",
+   "start": 0.6,
+   "end": 10,
+   "to": 100000,
+   "size": 560,
+   "dur": 3.4,
+   "y": -60,
+   "in": {
+    "type": "blur",
+    "dur": 0.8
+   },
+   "keys": {
+    "gain": [
+     [
+      3.9,
+      1,
+      "out"
+     ],
+     [
+      4.02,
+      2.6,
+      "out"
+     ],
+     [
+      5.2,
+      1,
+      "smooth"
+     ]
+    ]
+   },
+   "row": 0
+  },
+  {
+   "id": "t002",
+   "type": "text",
+   "start": 4.3,
+   "end": 10,
+   "text": "of whatever it *is*",
+   "size": 128,
+   "y": 262,
+   "in": {
+    "type": "rise",
+    "each": "line",
+    "gap": 0.09,
+    "dur": 0.8
+   },
+   "out": {
+    "type": "none"
+   },
+   "row": 1
+  },
+  {
+   "id": "t003",
+   "type": "text",
+   "start": 5.6,
+   "end": 10,
+   "text": "and what that comes to",
+   "size": 56,
+   "font": "Inter",
+   "weight": 500,
+   "color": "#d8c9c4",
+   "y": 380,
+   "in": {
+    "type": "rise",
+    "each": "line",
+    "gap": 0.09,
+    "dur": 0.8
+   },
+   "out": {
+    "type": "none"
+   },
+   "row": 2
+  },
+  {
+   "id": "t004",
+   "type": "bits",
+   "start": 0,
+   "end": 10,
+   "kind": "embers",
+   "count": 160,
+   "opacity": 0.8,
+   "row": 3
+  },
+  {
+   "id": "t005",
+   "type": "back",
+   "start": 0,
+   "end": 10,
+   "kind": "glow",
+   "color": "#0b0709",
+   "color2": "#b52a30",
+   "color3": "#3a3f7a",
+   "amount": 0.75,
+   "row": 4
+  },
+  {
+   "id": "t006",
+   "type": "sound",
+   "name": "Rise, 4 seconds",
+   "src": "media/rise-4.flac",
+   "start": 0,
+   "end": 4,
+   "volume": 0.5,
+   "trim": 0,
+   "row": 5
+  },
+  {
+   "id": "t007",
+   "type": "sound",
+   "name": "Big slam",
+   "src": "media/slam.flac",
+   "start": 4,
+   "end": 6.04,
+   "volume": 0.9,
+   "trim": 0,
+   "row": 5
+  },
+  {
+   "id": "t008",
+   "type": "sound",
+   "name": "Whoosh",
+   "src": "media/whoosh.flac",
+   "start": 4.225,
+   "end": 5.145,
+   "volume": 0.4,
+   "trim": 0,
+   "row": 6
+  }
+ ],
+ "about": "It climbs, lands on the hit and says what it means. 10 seconds.",
+ "cover": 7,
+ "order": 1
+}

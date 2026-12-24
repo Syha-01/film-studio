@@ -1,0 +1,64 @@
+// Films that were made elsewhere, copied in with a handle on every part. The originals are read and left as they are.
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, cpSync, rmSync, renameSync, statSync, copyFileSync } from 'node:fs'; import { join, dirname, basename } from 'node:path'; import { spawn } from 'node:child_process'; import * as S from './store.mjs'; import { layer, blank } from '../engine/schema.js';
+// How a stretch is kept, the same for every one, so that they join
+export const PART = ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '9', '-x264-params', 'stitchable=1', '-threads', '5', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'];
+// Whatever is still working when the app closes stops with it
+const kids = new Set(); let gone = false; process.on('exit', () => { gone = true; kids.forEach((c) => c.kill()); });
+const work = (cmd, args, cwd) => new Promise((ok, no) => { const c = spawn('nice', ['-n', '10', cmd, ...args], { cwd, stdio: ['ignore', 'ignore', 'pipe'] }); kids.add(c); let e = ''; c.stderr.on('data', (x) => { e = (e + x).slice(-1500); }); c.on('error', no); c.on('close', (n) => { kids.delete(c); n === 0 ? ok() : no(new Error(e || `${cmd} stopped`)); }); });
+const HERE = join(S.APP, 'films'); let list; const all = async () => (list ||= (await Promise.all((existsSync(HERE) ? readdirSync(HERE) : []).filter((f) => f.endsWith('.mjs')).map((f) => import(join(HERE, f)).catch((e) => { console.error(f, e.message); return {}; })))).filter((d) => d.about?.needs)); // one that can't be read mustn't hide the others
+const one = async (id) => { const d = (await all()).find((x) => x.about.id === id); if (!d) throw new Error(`there’s no film called ${id}`); return d; };
+export async function offers() { return (await all()).map(({ about }) => { const missing = about.needs.filter((f) => !existsSync(f)); return { id: about.id, name: about.name, duration: about.duration, about: about.line, missing, from: about.src }; }); }
+
+/** One frame of the finished film, for the shelf. */
+export async function poster(id) { const { about: a } = await one(id), f = a.done.find(existsSync), to = join(S.CACHE, '.films', `${id}-${f ? Math.round(statSync(f).mtimeMs) : 0}.jpg`); if (!existsSync(to) && f) { mkdirSync(dirname(to), { recursive: true }); await S.run('ffmpeg', ['-v', 'error', '-y', '-ss', String(a.at), '-i', f, '-frames:v', '1', '-vf', 'scale=640:-2:flags=area', '-q:v', '3', to]); } return to; }
+
+/** The film's own code with every cut made. A cut that isn't found exactly once means the film has moved on since. */
+export function code(def) { const out = {}; for (const f of def.files) { let s = readFileSync(join(def.about.src, f), 'utf8'); for (const [a, b] of def.cuts[f] || []) { const n = a instanceof RegExp ? +a.test(s) : s.split(a).length - 1; if (n !== 1) throw new Error(`${f} has changed since the app learnt to open it (looking for “${String(a).slice(0, 80)}”). Ask Claude to bring films/${def.about.id}.mjs up to date.`); s = a instanceof RegExp ? s.replace(a, typeof b === 'string' ? () => b : b) : s.split(a).join(b); } out[f] = s; } if (def.parts) out['parts.js'] = def.parts; out['film.html'] = def.html; return out; }
+export async function build(id, to, tell = () => {}) {
+    const def = await one(id), lost = def.about.needs.filter((f) => !existsSync(f)); if (lost.length) throw new Error(`${def.about.name} can’t be copied: ${lost[0]} isn’t there`); const src = code(def); mkdirSync(to, { recursive: true }); for (const [f, s] of Object.entries(src)) writeFileSync(join(to, f), s);
+    let n = 0; for (const [from, rel] of def.data) { tell({ step: 'Copying what it’s made of', k: n++ / def.data.length }); const d = join(to, rel); mkdirSync(dirname(d), { recursive: true }); cpSync(from, d, { recursive: true, dereference: true }); await new Promise((k) => setImmediate(k)); }
+}
+/** The finished film, small and quick to jump about in, to play from wherever nothing has been changed. Not one from before the film's last change. */
+export async function small(id, to, tell = () => {}) {
+    const def = await one(id), born = Math.max(...def.files.map((f) => statSync(join(def.about.src, f)).mtimeMs)), done = def.about.done.find((f) => existsSync(f) && statSync(f).size > 1e6 && Math.min(statSync(f).mtimeMs, ...def.about.done.filter(existsSync).filter((g) => statSync(g).size === statSync(f).size).map((g) => statSync(g).mtimeMs)) > born); if (!done) return false;
+    const s = statSync(done), f = join(S.CACHE, '.films', `${id}-look-${S.sha(done + s.size + s.mtimeMs)}.mp4`); mkdirSync(dirname(f), { recursive: true }); if (!existsSync(f)) { tell({ step: 'Making a small copy to play from', k: 0 }); await work('ffmpeg', ['-threads', '6', '-v', 'error', '-y', '-i', done, '-an', '-vf', 'scale=960:-2:flags=area,fps=30', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-g', '10', '-bf', '0', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', f + '.part.mp4']); renameSync(f + '.part.mp4', f); } copyFileSync(f, join(to, 'look.mp4')); return true;
+}
+/** The film as it came off the renderer, before it was squeezed. A stretch nobody has touched is cut from it instead of drawn again. What it was is noted when the film is copied; once either has changed since, it's no use. */
+const codeOf = (dir) => S.sha(readdirSync(dir).filter((f) => /\.(js|html)$/.test(f)).sort().map((f) => readFileSync(join(dir, f), 'utf8')).join('\n'));
+export async function master(id, to) {
+    const { about: a, files } = await one(id), done = a.done.find(existsSync), got = a.master || []; if (!done || !got.length || !got.every(existsSync)) return false; const made = statSync(done).mtimeMs; if ([...files.map((f) => join(a.src, f)), ...got].some((f) => statSync(f).mtimeMs > made)) return false;
+    const list = []; for (const f of got) { const s = statSync(f), { stdout } = await S.run('ffprobe', ['-v', 'error', '-count_packets', '-select_streams', 'v', '-show_entries', 'stream=nb_read_packets,width,height,r_frame_rate', '-of', 'json', f]), v = JSON.parse(stdout).streams[0]; list.push({ f, size: s.size, at: s.mtimeMs, n: +v.nb_read_packets, is: `${v.width}x${v.height}@${v.r_frame_rate}` }); } writeFileSync(join(to, 'master.json'), JSON.stringify({ code: codeOf(to), list }, null, 1)); return true;
+}
+/** Frames at … at + n of the master of the film in dir, written like any other stretch. False if it can't be used. */
+export async function cut(dir, { at, n, is }, out) {
+    const q = join(dir, 'master.json'); if (!existsSync(q)) return false; const m = JSON.parse(readFileSync(q, 'utf8')); if (m.code !== codeOf(dir) || m.list.some((x) => x.is !== is || !existsSync(x.f) || statSync(x.f).size !== x.size || statSync(x.f).mtimeMs !== x.at)) return false;
+    // Each file is gone into by its own clock: across a join the times are a frame or so out
+    const use = []; let a = 0; for (const x of m.list) { const from = Math.max(at, a), to = Math.min(at + n, a + x.n); if (to > from) use.push([x.f, from - a, to - from]); a += x.n; } if (at + n > a || !use.length) return false; const fps = +is.split('@')[1].split('/')[0];
+    await work('ffmpeg', ['-v', 'error', '-y', ...use.flatMap(([f, k]) => ['-threads', '4', ...(k ? ['-ss', String((k - 0.4) / fps)] : []), '-i', f]), '-filter_complex', use.map(([, , k], i) => `[${i}:v]fps=${fps},trim=end_frame=${k},setpts=N[p${i}];`).join('') + use.map((_, i) => `[p${i}]`).join('') + `concat=n=${use.length}:v=1[v]`, '-map', '[v]', ...PART, '-crf', '5', out]); // finer than the rest, since it's been squeezed once already
+    const { stdout } = await S.run('ffprobe', ['-v', 'error', '-count_packets', '-select_streams', 'v', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', out]); return +stdout.split(',')[0] === n;
+}
+/** Music and effects on tracks of their own, which add up to the film's own sound. Kept, since it takes a minute. */
+export async function stems(id, tell = () => {}) {
+    const def = await one(id), q = def.sound, py = readFileSync(join(q.dir, q.file), 'utf8'), key = S.sha([py, JSON.stringify(q.cuts), ...q.reads.map((f) => { const s = statSync(f); return `${f}${s.size}${s.mtimeMs}`; }), ...def.files.map((f) => readFileSync(join(def.about.src, f), 'utf8'))].join('\n')), d = join(S.CACHE, '.films', `${id}-${key}`), names = q.stems.map((s) => join(d, s[0] + '.wav')); if (names.every(existsSync)) return names.map((f, i) => [f, ...q.stems[i]]);
+    tell({ step: 'Splitting the sound into tracks', k: 0 }); const w = d + '.part'; rmSync(w, { recursive: true, force: true }); mkdirSync(w, { recursive: true }); let s = py; for (const [a, b] of q.cuts) { const n = s.split(a).length - 1; if (n !== 1) throw new Error(`${q.file} has changed since the app learnt to split it (looking for “${a.slice(0, 80)}”)`); s = s.split(a).join(b); } writeFileSync(join(w, 'sound.py'), s); for (const [from, rel] of q.copy) cpSync(from, join(w, rel), { recursive: true, dereference: true });
+    await work('python3', ['sound.py'], w); mkdirSync(d, { recursive: true }); for (const f of names) renameSync(join(w, basename(f)), f); rmSync(w, { recursive: true, force: true }); return names.map((f, i) => [f, ...q.stems[i]]);
+}
+async function tracks(id, dir, tell) { const def = await one(id); mkdirSync(join(dir, 'media'), { recursive: true }); let got; try { got = await stems(id, tell); } catch (e) { if (gone) throw e; console.error('one track instead:', e.message); got = [[def.sound.whole, 'sound', 'Sound']]; } return got.map(([f, n, name]) => { const to = `media/${n}.wav`; copyFileSync(f, join(dir, to)); return [to, name]; }); }
+
+/** A film as a project of its own. It's put together out of sight and moved in whole, so nothing half done is left on the shelf. */
+export async function add(id, tell = () => {}) {
+    const def = await one(id), a = def.about, w = join(S.ROOT, `.new-${process.pid}-${id}`); for (const f of readdirSync(S.ROOT)) if (f.startsWith('.new-') && Date.now() - statSync(join(S.ROOT, f)).mtimeMs > 36e5) rmSync(join(S.ROOT, f), { recursive: true, force: true }); rmSync(w, { recursive: true, force: true }); try {
+        const at = join(w, 'scenes', id); await build(id, at, tell); tell({ step: 'Splitting the sound and making a copy that plays smoothly', k: 0 }); const [, snd] = await Promise.all([small(id, at), tracks(id, w), master(id, at)]);
+        const p = { ...blank(), name: a.name, width: 1920, height: 1080, fps: 60, duration: a.duration, music: a.music, look: { bloom: 0, exposure: 1, contrast: 1, sat: 1, warm: 0, vig: 0, grain: 0, lift: 0, fade: 0, blur: 0.5 }, layers: [layer('scene', { name: a.name, src: `scenes/${id}/film.html`, row: 0, start: 0, end: a.duration, film: id }), ...snd.map(([src, name], i) => layer('sound', { name, src, row: i + 1, start: 0, end: a.duration }))] }; writeFileSync(join(w, 'project.json'), JSON.stringify(p, null, 1)); const pid = S.free(S.slug(a.name)); renameSync(w, join(S.ROOT, pid)); return pid;
+    } catch (e) { rmSync(w, { recursive: true, force: true }); throw e; }
+}
+/** The film again as it is now, under the changes made here. How it was is kept as a version. */
+export async function refresh(pid, tell = () => {}) {
+    const { p } = S.read(pid), ids = [...new Set(p.layers.filter((l) => l.type === 'scene' && l.film).map((l) => l.film))]; if (!ids.length) throw new Error('this one wasn’t copied from a film'); S.keep(pid, 'Before bringing it up to date');
+    for (const id of ids) { const to = join(S.dir(pid), 'scenes', id), nu = join(S.dir(pid), 'scenes', `.${id}.new`); rmSync(nu, { recursive: true, force: true }); try { await build(id, nu, tell); await small(id, nu, tell); await master(id, nu); } catch (e) { rmSync(nu, { recursive: true, force: true }); throw e; } rmSync(to, { recursive: true, force: true }); renameSync(nu, to); await tracks(id, S.dir(pid), tell); }
+}
+
+/* ── somewhere to start ── */
+const TPL = join(S.APP, 'library/templates');
+export const templates = () => (existsSync(TPL) ? readdirSync(TPL).filter((d) => existsSync(join(TPL, d, 'project.json'))).map((d) => { const p = JSON.parse(readFileSync(join(TPL, d, 'project.json'), 'utf8')); return { id: d, name: p.name, about: p.about || '', width: p.width, height: p.height, duration: p.duration, order: p.order ?? 9 }; }).sort((a, b) => a.order - b.order || a.name.localeCompare(b.name)) : []);
+export function fromTemplate(id, name) { const d = join(TPL, basename(id)), { about, cover, order, ...p } = JSON.parse(readFileSync(join(d, 'project.json'), 'utf8')), pid = S.create(name || p.name, p); for (const f of ['media', 'scenes']) if (existsSync(join(d, f))) cpSync(join(d, f), join(S.dir(pid), f), { recursive: true }); return pid; }

@@ -1,0 +1,527 @@
+{
+ "format": 1,
+ "name": "One unbroken shot",
+ "width": 1920,
+ "height": 1080,
+ "fps": 60,
+ "duration": 26,
+ "music": {
+  "bpm": 120,
+  "offset": 0,
+  "beats": 4
+ },
+ "look": {
+  "bloom": 0.55,
+  "vig": 0.42,
+  "grain": 0.3,
+  "contrast": 1.06,
+  "sat": 1.1,
+  "warm": -0.1,
+  "lift": 0.004,
+  "exposure": 1,
+  "blur": 0.6
+ },
+ "camera": {
+  "shake": 0.25,
+  "keys": {
+   "z": [
+    [
+     0,
+     -900,
+     "smooth"
+    ],
+    [
+     1,
+     -260,
+     "smooth"
+    ],
+    [
+     4.6,
+     120,
+     "in"
+    ],
+    [
+     6.2,
+     5000,
+     "out"
+    ],
+    [
+     9.6,
+     5330,
+     "in"
+    ],
+    [
+     11.2,
+     10240,
+     "out"
+    ],
+    [
+     14.6,
+     10520,
+     "in"
+    ],
+    [
+     16.2,
+     15460,
+     "out"
+    ],
+    [
+     19.4,
+     15700,
+     "in"
+    ],
+    [
+     21,
+     20620,
+     "out"
+    ],
+    [
+     26,
+     20800,
+     "smooth"
+    ]
+   ],
+   "x": [
+    [
+     0,
+     0,
+     "smooth"
+    ],
+    [
+     4.8,
+     0,
+     "smooth"
+    ],
+    [
+     6.6,
+     380,
+     "smooth"
+    ],
+    [
+     9.6,
+     420,
+     "smooth"
+    ],
+    [
+     11.6,
+     0,
+     "smooth"
+    ],
+    [
+     14.6,
+     0,
+     "smooth"
+    ],
+    [
+     16.6,
+     -420,
+     "smooth"
+    ],
+    [
+     19.4,
+     -380,
+     "smooth"
+    ],
+    [
+     21.2,
+     0,
+     "smooth"
+    ]
+   ],
+   "pan": [
+    [
+     6.2,
+     0,
+     "smooth"
+    ],
+    [
+     9.8,
+     -1.2,
+     "smooth"
+    ],
+    [
+     11.2,
+     0,
+     "smooth"
+    ],
+    [
+     16.2,
+     0,
+     "smooth"
+    ],
+    [
+     19.5,
+     1.2,
+     "smooth"
+    ],
+    [
+     21,
+     0,
+     "smooth"
+    ]
+   ],
+   "roll": [
+    [
+     4.6,
+     0,
+     "smooth"
+    ],
+    [
+     5.5,
+     3,
+     "smooth"
+    ],
+    [
+     6.4,
+     0,
+     "smooth"
+    ],
+    [
+     9.6,
+     0,
+     "smooth"
+    ],
+    [
+     10.5,
+     -3,
+     "smooth"
+    ],
+    [
+     11.4,
+     0,
+     "smooth"
+    ],
+    [
+     14.6,
+     0,
+     "smooth"
+    ],
+    [
+     15.5,
+     3,
+     "smooth"
+    ],
+    [
+     16.4,
+     0,
+     "smooth"
+    ]
+   ]
+  }
+ },
+ "layers": [
+  {
+   "id": "t001",
+   "type": "text",
+   "start": 0.5,
+   "end": 5.45,
+   "text": "Start with\n*one line.*",
+   "size": 230,
+   "depth": 0,
+   "in": {
+    "type": "blur",
+    "dur": 1.3
+   },
+   "out": {
+    "type": "fade",
+    "dur": 0.2
+   },
+   "row": 0
+  },
+  {
+   "id": "t002",
+   "type": "picture",
+   "start": 4.6,
+   "end": 10.55,
+   "src": "media/picture 1.jpg",
+   "w": 940,
+   "depth": 5200,
+   "x": -30,
+   "round": 26,
+   "shade": 0.5,
+   "tiltY": -9,
+   "in": {
+    "type": "fade",
+    "dur": 0.8
+   },
+   "out": {
+    "type": "fade",
+    "dur": 0.4
+   },
+   "row": 1
+  },
+  {
+   "id": "t003",
+   "type": "text",
+   "start": 6.1,
+   "end": 10.4,
+   "text": "Show\n*something.*",
+   "size": 170,
+   "align": "left",
+   "x": 565,
+   "depth": 5140,
+   "in": {
+    "type": "rise",
+    "each": "line",
+    "gap": 0.09,
+    "dur": 0.8
+   },
+   "out": {
+    "type": "fade",
+    "dur": 0.35
+   },
+   "row": 0
+  },
+  {
+   "id": "t004",
+   "type": "number",
+   "start": 9.6,
+   "end": 15.35,
+   "to": 72400,
+   "size": 470,
+   "y": -40,
+   "depth": 10400,
+   "in": {
+    "type": "fade",
+    "dur": 0.7,
+    "delay": 1
+   },
+   "out": {
+    "type": "fade",
+    "dur": 0.25
+   },
+   "dur": 2.2,
+   "row": 1
+  },
+  {
+   "id": "t005",
+   "type": "text",
+   "start": 11.8,
+   "end": 15.3,
+   "text": "what the number *counts*",
+   "size": 92,
+   "y": 236,
+   "depth": 10400,
+   "in": {
+    "type": "rise",
+    "each": "line",
+    "gap": 0.09,
+    "dur": 0.8
+   },
+   "out": {
+    "type": "fade",
+    "dur": 0.35
+   },
+   "row": 0
+  },
+  {
+   "id": "t006",
+   "type": "picture",
+   "start": 14.6,
+   "end": 20.2,
+   "src": "media/screen.jpg",
+   "w": 430,
+   "frame": "phone",
+   "depth": 15600,
+   "x": 60,
+   "tiltY": 16,
+   "shade": 0.4,
+   "in": {
+    "type": "fade",
+    "dur": 0.8
+   },
+   "out": {
+    "type": "fade",
+    "dur": 0.4
+   },
+   "hold": {
+    "type": "float",
+    "amount": 0.7
+   },
+   "row": 1
+  },
+  {
+   "id": "t007",
+   "type": "text",
+   "start": 16.3,
+   "end": 20.1,
+   "text": "And the thing\n*itself.*",
+   "size": 170,
+   "align": "left",
+   "x": -1050,
+   "depth": 15560,
+   "in": {
+    "type": "rise",
+    "each": "line",
+    "gap": 0.09,
+    "dur": 0.8
+   },
+   "out": {
+    "type": "fade",
+    "dur": 0.35
+   },
+   "row": 0
+  },
+  {
+   "id": "t008",
+   "type": "text",
+   "start": 19.6,
+   "end": 26,
+   "text": "Say it *once.*",
+   "size": 250,
+   "depth": 20800,
+   "in": {
+    "type": "fade",
+    "dur": 1.2
+   },
+   "row": 0
+  },
+  {
+   "id": "t009",
+   "type": "text",
+   "start": 22.4,
+   "end": 26,
+   "text": "and where to find it",
+   "size": 62,
+   "font": "Inter",
+   "weight": 500,
+   "color": "#c9d4e6",
+   "y": 200,
+   "depth": 20800,
+   "in": {
+    "type": "rise",
+    "each": "line",
+    "gap": 0.09,
+    "dur": 0.8
+   },
+   "out": {
+    "type": "none"
+   },
+   "row": 1
+  },
+  {
+   "id": "t00a",
+   "type": "bits",
+   "start": 0,
+   "end": 26,
+   "kind": "dust",
+   "count": 240,
+   "opacity": 0.6,
+   "row": 2
+  },
+  {
+   "id": "t00b",
+   "type": "back",
+   "start": 0,
+   "end": 26,
+   "kind": "stars",
+   "color": "#04060d",
+   "color2": "#5b7bd0",
+   "color3": "#7a3558",
+   "amount": 0.9,
+   "row": 3
+  },
+  {
+   "id": "t00c",
+   "type": "sound",
+   "name": "Low, heavy whoosh",
+   "src": "media/whoosh-low.flac",
+   "start": 4.825,
+   "end": 6.285,
+   "volume": 0.8,
+   "trim": 0,
+   "row": 4
+  },
+  {
+   "id": "t00d",
+   "type": "sound",
+   "name": "Low, heavy whoosh",
+   "src": "media/whoosh-low.flac",
+   "start": 9.825,
+   "end": 11.285,
+   "volume": 0.8,
+   "trim": 0,
+   "row": 4
+  },
+  {
+   "id": "t00e",
+   "type": "sound",
+   "name": "Low, heavy whoosh",
+   "src": "media/whoosh-low.flac",
+   "start": 14.825,
+   "end": 16.285,
+   "volume": 0.8,
+   "trim": 0,
+   "row": 4
+  },
+  {
+   "id": "t00f",
+   "type": "sound",
+   "name": "Low, heavy whoosh",
+   "src": "media/whoosh-low.flac",
+   "start": 19.625,
+   "end": 21.085,
+   "volume": 0.8,
+   "trim": 0,
+   "row": 4
+  },
+  {
+   "id": "t00g",
+   "type": "sound",
+   "name": "Deep boom",
+   "src": "media/boom.flac",
+   "start": 1,
+   "end": 4.46,
+   "volume": 0.7,
+   "trim": 0,
+   "row": 5
+  },
+  {
+   "id": "t00h",
+   "type": "sound",
+   "name": "Hit",
+   "src": "media/hit.flac",
+   "start": 13.9,
+   "end": 14.99,
+   "volume": 0.5,
+   "trim": 0,
+   "row": 5
+  },
+  {
+   "id": "t00i",
+   "type": "sound",
+   "name": "Soft thud",
+   "src": "media/thud.flac",
+   "start": 6.2,
+   "end": 6.75,
+   "volume": 0.7,
+   "trim": 0,
+   "row": 6
+  },
+  {
+   "id": "t00j",
+   "type": "sound",
+   "name": "Soft thud",
+   "src": "media/thud.flac",
+   "start": 16.2,
+   "end": 16.75,
+   "volume": 0.7,
+   "trim": 0,
+   "row": 5
+  },
+  {
+   "id": "t00k",
+   "type": "sound",
+   "name": "Deep boom",
+   "src": "media/boom.flac",
+   "start": 21,
+   "end": 24.46,
+   "volume": 0.9,
+   "trim": 0,
+   "row": 5
+  }
+ ],
+ "about": "The camera flies from one thing to the next and never cuts. 26 seconds.",
+ "cover": 13.9,
+ "order": 0
+}

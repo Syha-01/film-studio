@@ -1,0 +1,145 @@
+{
+ "format": 1,
+ "name": "Thank you",
+ "width": 1920,
+ "height": 1080,
+ "fps": 60,
+ "duration": 20,
+ "music": {
+  "bpm": 120,
+  "offset": 0,
+  "beats": 4
+ },
+ "look": {
+  "bloom": 0.55,
+  "vig": 0.42,
+  "grain": 0.3,
+  "contrast": 1.06,
+  "sat": 1.1,
+  "warm": 0.05,
+  "lift": 0.004,
+  "exposure": 1,
+  "keys": {
+   "fade": [
+    [
+     0,
+     1,
+     "smooth"
+    ],
+    [
+     1.2,
+     0,
+     "smooth"
+    ],
+    [
+     18.6,
+     0,
+     "smooth"
+    ],
+    [
+     20,
+     1,
+     "smooth"
+    ]
+   ]
+  }
+ },
+ "camera": {
+  "keys": {
+   "y": [
+    [
+     0,
+     160,
+     "smooth"
+    ],
+    [
+     5,
+     0,
+     "smooth"
+    ]
+   ]
+  }
+ },
+ "layers": [
+  {
+   "id": "t001",
+   "type": "text",
+   "start": 1.2,
+   "end": 20,
+   "text": "Thank *you*",
+   "size": 250,
+   "y": -250,
+   "color2": "#ffc46b",
+   "in": {
+    "type": "track",
+    "dur": 1.6
+   },
+   "row": 0
+  },
+  {
+   "id": "t002",
+   "type": "names",
+   "start": 3,
+   "end": 20,
+   "names": "Everybody\nwho\nhelped\ngoes\nin here\none name\non each\nline",
+   "rows": 3,
+   "size": 46,
+   "y": 235,
+   "rate": 130,
+   "pill": "#ffffff1c",
+   "in": {
+    "type": "fade",
+    "dur": 1
+   },
+   "row": 1
+  },
+  {
+   "id": "t003",
+   "type": "bits",
+   "start": 2,
+   "end": 20,
+   "kind": "fireworks",
+   "count": 34,
+   "color": "#ffd28a",
+   "color2": "#ff6f6a",
+   "row": 2
+  },
+  {
+   "id": "t004",
+   "type": "back",
+   "start": 0,
+   "end": 20,
+   "kind": "waves",
+   "color": "#070b1c",
+   "color2": "#27509a",
+   "color3": "#6c86c8",
+   "amount": 0.8,
+   "row": 3
+  },
+  {
+   "id": "t005",
+   "type": "sound",
+   "name": "Sea",
+   "src": "media/sea.flac",
+   "start": 0,
+   "end": 11.96,
+   "volume": 0.8,
+   "trim": 0,
+   "row": 4
+  },
+  {
+   "id": "t006",
+   "type": "sound",
+   "name": "Two-note chime",
+   "src": "media/chime.flac",
+   "start": 1.27,
+   "end": 3.55,
+   "volume": 0.5,
+   "trim": 0,
+   "row": 5
+  }
+ ],
+ "about": "Names over a night sea with fireworks, slow enough to read. 20 seconds.",
+ "cover": 12,
+ "order": 4
+}

@@ -1,0 +1,41 @@
+// What the built things are made of: corners put together by hand, and the materials painted over them. Every pattern is in metres.
+import { ENV, LIT, SURF } from './air.js'; import { toLin, hex } from '../math.js';
+export const col = (c) => hex(c).slice(0, 3).map(toLin);
+export const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+export const rand = (s) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+/* A corner is where, which way, its colour, light of its own, how rough and what it's made of, metres along, how much of the train's light it gets */
+export const SIZES = [3, 3, 3, 4]; const quad = (o, a, b, c, d, n, m) => { for (const p of [a, b, c, a, c, d]) o.push(...p, ...n, ...m.c, m.e || 0, (m.r ?? 0.7) + 2 * (m.m || 0), m.s ?? p[0], m.t || 0); };
+/** Middle and half sizes. cut splits a long one, so it can follow a bend. */
+export function box(o, [x, y, z], [a, b, c], m, cut = 0) {
+    const n = cut ? Math.max(1, Math.round(2 * a / cut)) : 1; for (let i = 0; i < n; i++) { const x0 = x - a + 2 * a * i / n, x1 = x - a + 2 * a * (i + 1) / n, y0 = y - b, y1 = y + b, z0 = z - c, z1 = z + c; quad(o, [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], m); quad(o, [x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1], m); quad(o, [x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], [0, 1, 0], m); quad(o, [x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [0, -1, 0], m); if (i === 0) quad(o, [x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0], m); if (i === n - 1) quad(o, [x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [1, 0, 0], m); }
+}
+export const CON = { c: [0.40, 0.385, 0.365], r: 0.85, m: 9 }, STEEL = { c: [0.10, 0.11, 0.13], r: 0.5, m: 5 };
+export const BENT = `uniform float curve;vec3 bent(vec3 p){if(abs(curve)<1e-7)return p;float a=p.x*curve,r=1./curve;return vec3(sin(a)*(r+p.z),p.y,cos(a)*(r+p.z)-r);}vec3 bentN(vec3 n,float x){float a=x*curve;return vec3(cos(a)*n.x+sin(a)*n.z,n.y,cos(a)*n.z-sin(a)*n.x);}\n`;
+export const THIN = `uniform float thin;void through(){if(thin<.998&&h2(gl_FragCoord.xy+fract(time*7.3)*91.)>thin)discard;}\n`;
+/** 1 slabs, 2 the edge, 3 the yellow blocks, 4 painted metal, 5 bare steel, 6 boards on end, 7 boards lying, 8 sheet roof, 9 cast concrete. u is metres along, v across. */
+export const MADE = `void made(int m,vec3 P,vec3 Q,vec4 K,inout vec3 c,inout vec3 n,vec3 nl,inout float ro){float px=foot(P),h=0.,u=P.x,v=P.z;vec3 rust=vec3(.21,.075,.024);
+  if(m==1&&nl.y>.5){vec2 g=vec2(u/.9,v/.6);g.x+=.5*mod(floor(g.y),2.);vec2 id=floor(g),f=(fract(g)-.5)*vec2(.9,.6),e=vec2(.45,.30)-abs(f);float j=seam(min(e.x,e.y),.005,px),t=h2(id+3.)-.5,a=tx(vec3(u*.33,v*.33,.2),px*.33),b=tx(vec3(u*2.1,v*2.1,.6),px*2.1),sp=(h2(floor(P.xz*140.))-.5)*fade(.014,px);
+   float cr=abs(tx(vec3(u*.42,v*.42,.71),px*.42)+.03);cr=(1.-smoothstep(.002,.007+px*.4,cr))*step(.62,h2(id*1.7+9.))*fade(.05,px);
+   float wet=smoothstep(.06,.17,tx(vec3(u*.085+.31,v*.17,.83),px*.17)+.05*b);c=vec3(.375,.36,.34)*(1.+.26*t+.50*a+.30*b+.40*sp);c=mix(c,c*vec3(.84,.79,.70),smoothstep(.02,.2,a));c*=1.-.62*j-.45*cr;c*=mix(1.,.58,wet);ro=mix(.88,.05,wet*(1.-.8*j));h=(-.0030*(1.-smoothstep(0.,.016,min(e.x,e.y)))*fade(.032,px)+b*.009*fade(.05,px))*(1.-wet*.93);}
+  else if(m==2){float j=seam(every(u,.9),.004,px),b=tx(vec3(u*1.7,v*1.7,.4),px*1.7),gr=every(v,.018);c*=1.+.55*b+.16*(h2(vec2(floor(u/.9),4.))-.5);c*=1.-.6*j-.35*seam(gr,.0025,px)*fade(.018,px);c=mix(c,vec3(.20,.17,.14),smoothstep(.06,.22,b)*.55);h=-.005*j-.002*seam(gr,.003,px)*fade(.018,px);}
+  else if(m==3){float vv=v-2.30;vec2 id=vec2(floor(u/.3),0.),f=vec2(every(u-.15,.3),every(vv-.15,.3));float j=max(seam(.15-abs(f.x),.003,px),seam(.15-abs(f.y),.003,px));vec2 p=vec2(every(u-.03,.06),every(vv-.03,.06));float df=1.-smoothstep(.005,.013,px),dm=(1.-smoothstep(.010,.018+px,length(p)))*df,b=tx(vec3(u*1.9,v*1.9,.3),px*1.9),wr=h2(id+7.);c=vec3(.66,.36,.035)*(.80+.30*wr+.55*b);c=mix(c,vec3(.24,.17,.09),smoothstep(-.02,.24,b+.12*(wr-.5))*.60*(1.-dm*.7));c*=1.-.6*j;c*=1.+.30*dm;ro=.62;h=.0042*dm-.003*j*fade(.03,px);}
+  else if(m==4||m==5){float low=1.-smoothstep(0.,.35,P.y-K.z*.0),b=tx(P*vec3(2.7,2.3,2.7),px*2.7)*.62+tx(P*vec3(.9,.7,.9)+.4,px*.9)*.38+tx(P*7.3,px*7.3)*.30,s=tx(P*vec3(5.,.6,5.),px*5.),r=smoothstep(.150,.185,b+.10*low),bl=smoothstep(.095,.150,b+.10*low);c*=1.+.25*b+.35*s;c=mix(c,c*vec3(.86,.70,.54),bl*(1.-r)*(m==4?.8:.3));c=mix(c,rust*(1.+3.*s+1.5*b),r*(m==4?.85:.5));ro=mix(m==4?.42:.40,.95,r);h=(1.-r)*.0012*fade(.03,px)+s*.0012*fade(.06,px);}
+  else if(m==6||m==7){float a=m==6?dot(P.xz,vec2(.7,.71)):P.y+v,l=m==6?P.y:u,bd=.14,i=floor(a/bd),g=tx(vec3(a*3.4,l*.17+i*.37,i*.21),px*3.4),r=sin((a*46.+g*26.)*1.3)*fade(.09,px);c*=(.80+.45*h1(i+2.))*(1.+1.0*g+.16*r);c*=1.-.65*seam(every(a-bd*.5,bd),.003,px);h=g*.004*fade(.06,px);ro=.75;}
+  else if(m==8){float w=sin(u*39.27)*fade(.16,px),b=tx(vec3(u*.6,v*.6,.5),px*.6);c*=1.+.6*b+.12*w;c=mix(c,rust,smoothstep(.10,.24,b)*.7);h=.012*w;ro=.6;}
+  else if(m==9){float s=abs(nl.x)>.5?v:u,b=tx(vec3(s*.5,P.y*.5,.3),px*.5),d=tx(vec3(s*1.5,P.y*.09,.7),px*1.5),j=seam(every(s,2.5),.006,px);float sp=(h2(floor(vec2(s,P.y)*90.))-.5)*fade(.02,px);c*=1.+.55*b+.30*sp;c*=1.-.55*j;c*=1.-.62*smoothstep(-.02,.20,d)*step(abs(nl.y),.5);float tide=wetG*(1.-smoothstep(.10,.62,Q.y+b*.9));c=mix(c,vec3(.045,.055,.035),tide*.8);ro=mix(ro,.35,tide);h=(b*.012+sp*.002)*fade(.1,px)-.006*j;}
+  n=bump(n,Q,h);}\n`;
+export const SOLID = [`${ENV}${BENT}layout(location=0)in vec3 a;layout(location=1)in vec3 b;layout(location=2)in vec3 c;layout(location=3)in vec4 d;uniform mat4 at;out vec3 P,Q,N_,NL,C;out vec4 K;void main(){vec3 p=bent(a);P=a;Q=(at*vec4(p,1.)).xyz;NL=b;N_=mat3(at)*bentN(b,a.x);C=c;K=d;gl_Position=place(Q);}`,
+`${ENV}${LIT}${SURF}uniform float inv,wetG,lampK,curve;uniform vec4 tr;uniform vec4 lam[4];${MADE}${THIN}in vec3 P,Q,N_,NL,C;in vec4 K;out vec4 o;
+ void main(){if(mir<0.&&Q.y<0.)discard;through();vec3 n=normalize(N_),nl=normalize(NL),c=C;float d=length(Q-eye);int m=int(floor(K.y*.5+.01));float ro=K.y-2.*float(m);
+  if(m>0)made(m,P,Q,K,c,n,nl,ro);
+  else if(ro>.94&&nl.y>.5){float t=fract(P.x/.62),sl=smoothstep(.0,.05,abs(t-.5)-.20),px=foot(P),f=1.-smoothstep(30.,140.,d);vec2 g=P.xz/.052;float st=h2(floor(g+.35*vec2(sin(g.y*1.7),cos(g.x*1.9)))),b=tx(vec3(P.x*.5,P.z*.5,.4),px*.5);c*=mix(1.,mix(.60,1.,sl),f);c*=1.+.5*b;c*=1.+(st-.5)*1.5*sl*fade(.052,px);c=mix(c,c*vec3(1.25,.92,.68),.5);n=bump(n,Q,st*.022*sl*fade(.052,px)+(1.-sl)*.03*f);}
+  else if(K.x<=0.){float g=fbm(vec2(dot(P.xz,vec2(.7,.71)),P.y)*1.7);c*=.90+.18*g*(1.-smoothstep(60.,300.,d));}
+  vec3 e=lit(c,n,Q,min(ro,.92),0.)+C*K.x*inv*lampK;
+  if(lampK>0.)for(int i=0;i<4;i++){if(lam[i].w<=0.)continue;vec3 q=lam[i].xyz-P;float d2=dot(q,q);e+=c*vec3(1.,.72,.42)*lam[i].w*lampK*inv*(max(0.,dot(nl,q/sqrt(d2+.01)))*.8+.12)/(1.+d2*.55);}
+  if(K.w>0.){float in_=smoothstep(tr.x-6.,tr.x+4.,P.x)*(1.-smoothstep(tr.y-2.,tr.y+3.,P.x)),ah=max(0.,P.x-tr.y);float head=step(1e-3,ah)*exp(-ah/34.)*(1.-exp(-ah/5.))*tr.w;e+=c*vec3(1.,.66,.36)*in_*.26*tr.z*K.w*inv+c*vec3(1.,.86,.66)*head*1.7*K.w*inv;}
+  o=vec4(air(e,Q),1.);}`];
+/** A flat picture or a painted sign in the world, lit by it and by lamps of its own. */
+export const PANEL = [`${ENV}uniform mat4 at;uniform vec4 box;uniform float zz;out vec2 u;out vec3 Q,N_;void main(){vec2 k[6]=vec2[6](vec2(0,0),vec2(1,0),vec2(1,1),vec2(0,0),vec2(1,1),vec2(0,1));vec2 q=k[gl_VertexID];u=vec2(q.x,1.-q.y);Q=(at*vec4(box.xy+box.zw*q,zz,1.)).xyz;N_=mat3(at)*vec3(0.,0.,1.);gl_Position=place(Q);}`,
+`${ENV}${LIT}${SURF}${THIN}in vec2 u;in vec3 Q,N_;out vec4 o;uniform sampler2D T;uniform vec4 uv;uniform float glow,inv,gloss;void main(){if(mir<0.&&Q.y<0.)discard;through();vec3 n=normalize(N_);if(dot(n,eye-Q)<0.)discard;vec4 t=texture(T,uv.xy+u*uv.zw);vec3 c=t.a>0.?t.rgb/t.a:vec3(0.);c=mix(vec3(.02),c,t.a);float up=.75+.5*exp(-length((u-vec2(.5,0.))*vec2(1.2,1.)));o=vec4(air(lit(c*.85,n,Q,mix(.9,.25,gloss),0.)+c*glow*up*inv,Q),1.);}`];
+/** How strong lamps look against the daylight. */
+export const lampK = (S) => (S.lamps ? 0.55 : 0.22 + 0.78 * Math.min(1, Math.max(0, (7 - S.el) / 9)));
